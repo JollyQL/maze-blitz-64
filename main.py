@@ -32,18 +32,13 @@ def solve_maze(rows, cols):
     target = 1 << (total - 1 - grid.find(69))  # 'E'
 
     # Sources allowed to step left / right without wrapping a row.
-    # Cell (r, c) is bit total-1-(r*cols+c); build the two column
-    # masks by stamping one row pattern down the grid.
+    # Cell (r, c) is bit total-1-(r*cols+c). A cols-bit row pattern
+    # repeated down every row is pattern * (111...1 in base 2**cols),
+    # one big-int multiply instead of a Python loop over the rows.
     row_bits = (1 << cols) - 1
-    not_first_col = 0
-    not_last_col = 0
-    first = row_bits ^ (1 << (cols - 1))  # row pattern without column 0
-    last = row_bits ^ 1                   # row pattern without column C-1
-    shift = total - cols
-    while shift >= 0:
-        not_first_col |= first << shift
-        not_last_col |= last << shift
-        shift -= cols
+    repeat = ((1 << total) - 1) // row_bits
+    not_first_col = (row_bits ^ (1 << (cols - 1))) * repeat  # no column 0
+    not_last_col = (row_bits ^ 1) * repeat                   # no column C-1
 
     visited = start
     frontier = start
